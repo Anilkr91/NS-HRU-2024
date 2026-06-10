@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>React Native Beginner Reference Guide: Components, Props, State, Lists, Navigation, Keyboard & Redux</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --green: #047857;
+      --green-soft: #d1fae5;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --amber: #92400e;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fee2e2;
+      --code-bg: #0f172a;
+      --code-text: #e5e7eb;
+      --shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+
+    header {
+      background: linear-gradient(135deg, #111827, #1d4ed8);
+      color: white;
+      padding: 44px 24px;
+    }
+
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    header .container { padding: 0; }
+    h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 52px); line-height: 1.1; }
+    .subtitle { max-width: 850px; margin: 0; font-size: 18px; color: #dbeafe; }
+    .meta { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.14); font-size: 13px; }
+
+    nav {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav .container { display: flex; gap: 10px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; }
+    nav a { white-space: nowrap; text-decoration: none; color: var(--muted); border: 1px solid var(--border); padding: 8px 12px; border-radius: 999px; font-size: 13px; }
+    nav a:hover { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+
+    main { padding: 34px 0 60px; }
+    section { margin-bottom: 34px; }
+    .section-card { background: var(--card); border: 1px solid var(--border); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; }
+    h2 { margin: 0 0 18px; font-size: 28px; line-height: 1.2; }
+    h3 { margin: 24px 0 12px; font-size: 20px; }
+    h4 { margin: 0 0 8px; font-size: 16px; }
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .mini-card { border: 1px solid var(--border); border-radius: 14px; padding: 18px; background: #fff; }
+    .mini-card.blue { background: var(--primary-soft); border-color: #bfdbfe; }
+    .mini-card.green { background: var(--green-soft); border-color: #a7f3d0; }
+    .mini-card.purple { background: var(--purple-soft); border-color: #ddd6fe; }
+    .mini-card.amber { background: var(--amber-soft); border-color: #fde68a; }
+    .mini-card.red { background: var(--red-soft); border-color: #fecaca; }
+    .badge { display: inline-block; font-size: 12px; padding: 3px 9px; border-radius: 999px; margin-bottom: 8px; font-weight: 700; }
+    .badge.blue { color: #1d4ed8; background: #eff6ff; }
+    .badge.green { color: var(--green); background: #ecfdf5; }
+    .badge.purple { color: var(--purple); background: #f5f3ff; }
+    .badge.amber { color: var(--amber); background: #fffbeb; }
+
+    table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 14px; }
+    th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f9fafb; color: #374151; font-weight: 700; }
+    tr:last-child td { border-bottom: none; }
+    code { background: #eef2ff; color: #3730a3; padding: 2px 5px; border-radius: 5px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: .92em; }
+    pre { background: var(--code-bg); color: var(--code-text); padding: 18px; border-radius: 14px; overflow-x: auto; font-size: 13px; line-height: 1.6; }
+    pre code { background: transparent; color: inherit; padding: 0; }
+
+    .callout { border-left: 5px solid var(--primary); padding: 14px 16px; background: #eff6ff; border-radius: 10px; margin: 16px 0; }
+    .callout.warn { border-left-color: #d97706; background: #fffbeb; }
+    .callout.good { border-left-color: var(--green); background: #ecfdf5; }
+    ul { margin-top: 8px; }
+    li { margin-bottom: 6px; }
+    .footer-note { text-align: center; color: var(--muted); font-size: 13px; margin-top: 38px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>React Native Consolidated Guide</h1>
+      <p class="subtitle">Beginner-friendly React Native reference guide with explanations, examples, scenarios, iOS-to-React Native mapping, keyboard handling, Redux state management, middleware, slices, styling, flexbox, and interview notes.</p>
+      <div class="meta">
+        <span class="pill">React Native</span>
+        <span class="pill">Components & Props</span>
+        <span class="pill">Keyboard Handling</span>
+        <span class="pill">Redux Toolkit</span>
+        <span class="pill">Styling & Flexbox</span>
+        <span class="pill">Beginner Scenarios</span>
+        <span class="pill">Interview + Project Notes</span>
+      </div>
+    </div>
+  </header>
+
+  <nav>
+    <div class="container">
+      <a href="#overview">Overview</a>
+      <a href="#functional-class">Functional vs Class</a>
+      <a href="#props">Props Example</a>
+      <a href="#rn-components">RN Components</a>
+      <a href="#keyboard">Keyboard Handling</a>
+      <a href="#keyboard-types">Keyboard Types</a>
+      <a href="#best-practices">Best Practices</a>
+      <a href="#beginner-scenarios">Beginner Scenarios</a>
+      <a href="#ios-mapping">iOS Mapping</a>
+      <a href="#app-flow">App Flow</a>
+      <a href="#redux">Redux</a>
+      <a href="#styling-flexbox">Styling & Flexbox</a>
+      <a href="#interview">Interview Answer</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section id="overview" class="section-card">
+      <h2>1. Overview</h2>
+      <p>This document combines three important React Native topics:</p>
+      <div class="grid">
+        <div class="mini-card blue">
+          <span class="badge blue">Components</span>
+          <h4>Functional and class components</h4>
+          <p>Understand when to use modern functional components and when class components still appear in legacy projects.</p>
+        </div>
+        <div class="mini-card green">
+          <span class="badge green">Props</span>
+          <h4>Passing data to components</h4>
+          <p>Learn how parent components pass data into child components using props.</p>
+        </div>
+        <div class="mini-card purple">
+          <span class="badge purple">Keyboard</span>
+          <h4>iOS and Android keyboard handling</h4>
+          <p>Handle keyboard overlap, input navigation, keyboard dismissal, and specific keyboard layouts.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="functional-class" class="section-card">
+      <h2>2. Functional vs Class Components</h2>
+      <div class="two-col">
+        <div class="mini-card green">
+          <span class="badge green">Recommended</span>
+          <h3>Functional Component</h3>
+          <p>A functional component is a JavaScript function that returns JSX.</p>
+          <ul>
+            <li>Modern React and React Native standard.</li>
+            <li>Uses hooks like <code>useState</code>, <code>useEffect</code>, <code>useRef</code>, and <code>useCallback</code>.</li>
+            <li>Less boilerplate than class components.</li>
+            <li>Better for reusable logic through custom hooks.</li>
+          </ul>
+        </div>
+        <div class="mini-card amber">
+          <span class="badge amber">Legacy / Special Cases</span>
+          <h3>Class Component</h3>
+          <p>A class component extends <code>React.Component</code> and has a <code>render()</code> method.</p>
+          <ul>
+            <li>Common in older React Native codebases.</li>
+            <li>Uses <code>this.state</code> and <code>this.setState()</code>.</li>
+            <li>Lifecycle methods include <code>componentDidMount</code>, <code>componentDidUpdate</code>, and <code>componentWillUnmount</code>.</li>
+            <li>Still needed for Error Boundaries.</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Simple Rule</h3>
+      <table>
+        <thead><tr><th>Situation</th><th>Use</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr><td>New project or new screen</td><td>Functional component</td><td>Modern, clean, hook-based code.</td></tr>
+          <tr><td>Old project already written with classes</td><td>Understand/maintain class component</td><td>Avoid unnecessary rewrite unless needed.</td></tr>
+          <tr><td>Error Boundary</td><td>Class component</td><td>React still uses class lifecycle methods for this.</td></tr>
+          <tr><td>Interview preparation</td><td>Know both</td><td>Functional is current standard; class is legacy knowledge.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Functional Component Example</h3>
+      <pre><code>import React, { useState } from 'react';
+import { View, Text, Button } from 'react-native';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;View&gt;
+      &lt;Text&gt;Count: {count}&lt;/Text&gt;
+      &lt;Button title="Increment" onPress={() =&gt; setCount(count + 1)} /&gt;
+    &lt;/View&gt;
+  );
+}
+
+export default Counter;</code></pre>
+
+      <h3>Class Component Example</h3>
+      <pre><code>import React from 'react';
+import { View, Text, Button } from 'react-native';
+
+class Counter extends React.Component {
+  state = {
+    count: 0,
+  };
+
+  render() {
+    return (
+      &lt;View&gt;
+        &lt;Text&gt;Count: {this.state.count}&lt;/Text&gt;
+        &lt;Button
+          title="Increment"
+          onPress={() =&gt; this.setState({ count: this.state.count + 1 })}
+        /&gt;
+      &lt;/View&gt;
+    );
+  }
+}
+
+export default Counter;</code></pre>
+    </section>
+
+    <section id="props" class="section-card">
+      <h2>3. Creating a Functional Component, Passing Props, and Calling It</h2>
+      <p>Props are used to pass data from a parent component to a child component.</p>
+
+      <h3>Child Component: <code>UserCard</code></h3>
+      <pre><code>function UserCard({ name, role, experience }) {
+  return (
+    &lt;View style={styles.card}&gt;
+      &lt;Text style={styles.name}&gt;{name}&lt;/Text&gt;
+      &lt;Text&gt;Role: {role}&lt;/Text&gt;
+      &lt;Text&gt;Experience: {experience} years&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+
+      <h3>Parent Component: Calling <code>UserCard</code></h3>
+      <pre><code>function App() {
+  return (
+    &lt;View&gt;
+      &lt;UserCard
+        name="Anil Kumar"
+        role="Senior iOS Consultant"
+        experience={9}
+      /&gt;
+
+      &lt;UserCard
+        name="Rahul Sharma"
+        role="React Native Developer"
+        experience={4}
+      /&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+
+      <div class="callout good">
+        <strong>Important:</strong> Props are read-only. A child component should not directly modify props. If data must change, manage it with state in the parent or inside the child using <code>useState</code>.
+      </div>
+    </section>
+
+    <section id="rn-components" class="section-card">
+      <h2>4. Common React Native Components and Their Purpose</h2>
+      <div class="grid">
+        <div class="mini-card"><h4><code>View</code></h4><p>Basic layout container, similar to <code>div</code> in web. Used for layout, styling, grouping, and flexbox structure.</p></div>
+        <div class="mini-card"><h4><code>Text</code></h4><p>Used to display text. In React Native, all visible text must be inside a <code>Text</code> component.</p></div>
+        <div class="mini-card"><h4><code>Image</code></h4><p>Displays local or remote images. Requires width/height or proper style dimensions.</p></div>
+        <div class="mini-card"><h4><code>ScrollView</code></h4><p>Scrollable container. Good for small forms or static content. Not ideal for huge lists.</p></div>
+        <div class="mini-card"><h4><code>FlatList</code></h4><p>Efficient list component for large dynamic data. Renders visible items lazily.</p></div>
+        <div class="mini-card"><h4><code>SectionList</code></h4><p>List component for grouped data with section headers.</p></div>
+        <div class="mini-card"><h4><code>TextInput</code></h4><p>Input field for forms. Supports keyboard types, validation, secure input, multiline text, and return key behavior.</p></div>
+        <div class="mini-card"><h4><code>Pressable</code></h4><p>Modern touch component. Supports pressed state, Android ripple, long press, and better custom interactions.</p></div>
+        <div class="mini-card"><h4><code>Modal</code></h4><p>Displays overlay screens or dialogs. On Android, always handle <code>onRequestClose</code>.</p></div>
+      </div>
+    </section>
+
+    <section id="keyboard" class="section-card">
+      <h2>5. Keyboard Handling in iOS and Android</h2>
+      <p>Keyboard handling is important because the keyboard can cover input fields, especially on login, registration, checkout, and profile forms.</p>
+
+      <h3>Main Tools</h3>
+      <table>
+        <thead><tr><th>Tool / Prop</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr><td><code>KeyboardAvoidingView</code></td><td>Moves or resizes UI when keyboard appears.</td></tr>
+          <tr><td><code>ScrollView</code></td><td>Allows form fields to scroll above the keyboard.</td></tr>
+          <tr><td><code>keyboardShouldPersistTaps</code></td><td>Controls tap behavior inside ScrollView when keyboard is open.</td></tr>
+          <tr><td><code>Keyboard.dismiss()</code></td><td>Programmatically hides the keyboard.</td></tr>
+          <tr><td><code>returnKeyType</code></td><td>Changes keyboard return button: next, done, search, go.</td></tr>
+          <tr><td><code>onSubmitEditing</code></td><td>Handles keyboard return button action.</td></tr>
+          <tr><td><code>keyboardType</code></td><td>Opens a specific keyboard layout such as number, phone, email, or URL.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Basic Keyboard-Aware Login Screen</h3>
+      <pre><code>import React, { useState } from 'react';
+import {
+  View,
+  TextInput,
+  Button,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+} from 'react-native';
+
+function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  return (
+    &lt;KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    &gt;
+      &lt;TextInput
+        placeholder="Email"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        style={styles.input}
+      /&gt;
+
+      &lt;TextInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        style={styles.input}
+      /&gt;
+
+      &lt;Button title="Login" onPress={() =&gt; {}} /&gt;
+    &lt;/KeyboardAvoidingView&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    padding: 20,
+  },
+  input: {
+    borderWidth: 1,
+    padding: 12,
+    marginBottom: 12,
+    borderRadius: 8,
+  },
+});</code></pre>
+
+      <h3>Best Pattern for Long Forms</h3>
+      <pre><code>&lt;KeyboardAvoidingView
+  style={{ flex: 1 }}
+  behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+&gt;
+  &lt;ScrollView
+    keyboardShouldPersistTaps="handled"
+    contentContainerStyle={{ flexGrow: 1, padding: 20 }}
+  &gt;
+    &lt;TextInput placeholder="Name" /&gt;
+    &lt;TextInput placeholder="Email" keyboardType="email-address" /&gt;
+    &lt;TextInput placeholder="Phone" keyboardType="phone-pad" /&gt;
+  &lt;/ScrollView&gt;
+&lt;/KeyboardAvoidingView&gt;</code></pre>
+
+      <div class="callout warn">
+        <strong>Android Note:</strong> Android can also be affected by <code>windowSoftInputMode</code>. In many projects, <code>adjustResize</code> works well with scrollable forms. If the layout behaves unexpectedly, check the Android manifest and screen layout structure.
+      </div>
+    </section>
+
+    <section id="keyboard-types" class="section-card">
+      <h2>6. Opening Specific Keyboards</h2>
+      <p>Use the <code>keyboardType</code> prop on <code>TextInput</code>. This changes the keyboard layout, but it does not replace validation.</p>
+
+      <table>
+        <thead><tr><th>Requirement</th><th>keyboardType</th><th>Example Usage</th></tr></thead>
+        <tbody>
+          <tr><td>Normal letters / text</td><td><code>default</code></td><td>Name, address, comments</td></tr>
+          <tr><td>Numbers only</td><td><code>number-pad</code></td><td>OTP, age, quantity</td></tr>
+          <tr><td>Decimal number</td><td><code>decimal-pad</code></td><td>Amount, price, weight</td></tr>
+          <tr><td>Phone number</td><td><code>phone-pad</code></td><td>Mobile number</td></tr>
+          <tr><td>Email</td><td><code>email-address</code></td><td>Email input with @ and . keys</td></tr>
+          <tr><td>URL</td><td><code>url</code></td><td>Website input</td></tr>
+          <tr><td>Numeric keyboard</td><td><code>numeric</code></td><td>General numeric input</td></tr>
+          <tr><td>Web search</td><td><code>web-search</code></td><td>Search fields</td></tr>
+          <tr><td>Alphanumeric</td><td><code>default</code> + validation</td><td>Username, employee code, coupon code</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Number Input with Validation</h3>
+      <pre><code>const [mobile, setMobile] = useState('');
+
+const handleMobileChange = (text) =&gt; {
+  const onlyNumbers = text.replace(/[^0-9]/g, '');
+  setMobile(onlyNumbers);
+};
+
+&lt;TextInput
+  value={mobile}
+  onChangeText={handleMobileChange}
+  keyboardType="number-pad"
+  maxLength={10}
+  placeholder="Enter mobile number"
+/&gt;</code></pre>
+
+      <h3>Alphanumeric Input with Validation</h3>
+      <pre><code>const [username, setUsername] = useState('');
+
+const handleUsernameChange = (text) =&gt; {
+  const onlyAlphaNumeric = text.replace(/[^a-zA-Z0-9]/g, '');
+  setUsername(onlyAlphaNumeric);
+};
+
+&lt;TextInput
+  value={username}
+  onChangeText={handleUsernameChange}
+  keyboardType="default"
+  autoCapitalize="none"
+  placeholder="Enter username"
+/&gt;</code></pre>
+    </section>
+
+    <section id="best-practices" class="section-card">
+      <h2>7. Keyboard and Form Best Practices</h2>
+
+      <div class="grid">
+        <div class="mini-card green">
+          <h4>Use controlled inputs</h4>
+          <p>Use <code>value</code> and <code>onChangeText</code> so your component state is always the source of truth.</p>
+        </div>
+        <div class="mini-card green">
+          <h4>Validate manually</h4>
+          <p><code>keyboardType</code> only changes the keyboard layout. Always validate numbers, emails, and alphanumeric fields.</p>
+        </div>
+        <div class="mini-card green">
+          <h4>Use ScrollView for forms</h4>
+          <p>Forms with multiple fields should usually be inside a <code>ScrollView</code> to avoid keyboard overlap.</p>
+        </div>
+        <div class="mini-card green">
+          <h4>Dismiss keyboard intentionally</h4>
+          <p>Use <code>Keyboard.dismiss()</code> when submitting a form or tapping outside inputs.</p>
+        </div>
+        <div class="mini-card green">
+          <h4>Move to next input</h4>
+          <p>Use refs, <code>returnKeyType="next"</code>, and <code>onSubmitEditing</code> for smooth form navigation.</p>
+        </div>
+        <div class="mini-card green">
+          <h4>Handle Android modal back</h4>
+          <p>For <code>Modal</code>, always implement <code>onRequestClose</code> on Android.</p>
+        </div>
+      </div>
+
+      <h3>Move to Next Input</h3>
+      <pre><code>import React, { useRef } from 'react';
+import { TextInput } from 'react-native';
+
+function LoginForm() {
+  const passwordRef = useRef(null);
+
+  return (
+    &lt;&gt;
+      &lt;TextInput
+        placeholder="Email"
+        keyboardType="email-address"
+        returnKeyType="next"
+        onSubmitEditing={() =&gt; passwordRef.current?.focus()}
+      /&gt;
+
+      &lt;TextInput
+        ref={passwordRef}
+        placeholder="Password"
+        secureTextEntry
+        returnKeyType="done"
+      /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+
+      <h3>Hide Keyboard on Outside Tap</h3>
+      <pre><code>import { Keyboard, TouchableWithoutFeedback, View } from 'react-native';
+
+function Screen() {
+  return (
+    &lt;TouchableWithoutFeedback onPress={Keyboard.dismiss}&gt;
+      &lt;View style={{ flex: 1 }}&gt;
+        &lt;TextInput placeholder="Enter name" /&gt;
+      &lt;/View&gt;
+    &lt;/TouchableWithoutFeedback&gt;
+  );
+}</code></pre>
+    </section>
+
+
+
+    <section id="beginner-scenarios" class="section-card">
+      <h2>8. Beginner Scenarios: When and Where to Use Each Concept</h2>
+      <p>This section explains each concept using real app situations. Read it like: <strong>problem → component/concept → why we use it → example</strong>.</p>
+
+      <div class="scenario-grid">
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 1</span>
+          <h4>Reusable User/Profile Card</h4>
+          <p><strong>Problem:</strong> You need to show user information in many places, such as profile screen, team list, or chat member list.</p>
+          <p><strong>Use:</strong> Functional component + props.</p>
+          <p><strong>Why:</strong> The UI stays reusable. Parent screens can pass different data without rewriting the card UI.</p>
+          <pre><code>function UserCard({ name, role }) {
+  return (
+    &lt;View style={styles.card}&gt;
+      &lt;Text&gt;{name}&lt;/Text&gt;
+      &lt;Text&gt;{role}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+&lt;UserCard name="Anil" role="Senior iOS Developer" /&gt;
+&lt;UserCard name="Rahul" role="React Native Developer" /&gt;</code></pre>
+        </div>
+
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 2</span>
+          <h4>Login Form</h4>
+          <p><strong>Problem:</strong> User enters email and password. The app needs to store input values and validate them.</p>
+          <p><strong>Use:</strong> <code>useState</code>, <code>TextInput</code>, <code>keyboardType</code>, and validation.</p>
+          <p><strong>Why:</strong> State keeps the latest value. Keyboard type improves typing experience. Validation protects data quality.</p>
+          <pre><code>const [email, setEmail] = useState('');
+const [password, setPassword] = useState('');
+
+&lt;TextInput
+  value={email}
+  onChangeText={setEmail}
+  keyboardType="email-address"
+  autoCapitalize="none"
+  placeholder="Email"
+/&gt;
+
+&lt;TextInput
+  value={password}
+  onChangeText={setPassword}
+  secureTextEntry
+  placeholder="Password"
+/&gt;</code></pre>
+        </div>
+
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 3</span>
+          <h4>OTP or Mobile Number Screen</h4>
+          <p><strong>Problem:</strong> User should enter only numbers.</p>
+          <p><strong>Use:</strong> <code>keyboardType="number-pad"</code> plus regex validation.</p>
+          <p><strong>Why:</strong> Keyboard type opens numeric keyboard, but validation ensures only numbers are stored.</p>
+          <pre><code>const [otp, setOtp] = useState('');
+
+const handleOtp = (text) =&gt; {
+  setOtp(text.replace(/[^0-9]/g, ''));
+};
+
+&lt;TextInput
+  value={otp}
+  onChangeText={handleOtp}
+  keyboardType="number-pad"
+  maxLength={6}
+  placeholder="Enter OTP"
+/&gt;</code></pre>
+        </div>
+
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 4</span>
+          <h4>Product Listing Screen</h4>
+          <p><strong>Problem:</strong> You need to display hundreds or thousands of products.</p>
+          <p><strong>Use:</strong> <code>FlatList</code>, not <code>ScrollView</code>.</p>
+          <p><strong>Why:</strong> <code>FlatList</code> renders only visible rows, so it performs better for large dynamic lists.</p>
+          <pre><code>const renderProduct = ({ item }) =&gt; (
+  &lt;ProductCard title={item.title} price={item.price} /&gt;
+);
+
+&lt;FlatList
+  data={products}
+  renderItem={renderProduct}
+  keyExtractor={(item) =&gt; item.id.toString()}
+/&gt;</code></pre>
+        </div>
+
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 5</span>
+          <h4>Long Registration Form</h4>
+          <p><strong>Problem:</strong> Keyboard hides lower fields like phone, address, or submit button.</p>
+          <p><strong>Use:</strong> <code>KeyboardAvoidingView</code> + <code>ScrollView</code>.</p>
+          <p><strong>Why:</strong> The form can move or scroll above the keyboard on both iOS and Android.</p>
+          <pre><code>&lt;KeyboardAvoidingView
+  style={{ flex: 1 }}
+  behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+&gt;
+  &lt;ScrollView keyboardShouldPersistTaps="handled"&gt;
+    &lt;TextInput placeholder="Name" /&gt;
+    &lt;TextInput placeholder="Email" keyboardType="email-address" /&gt;
+    &lt;TextInput placeholder="Phone" keyboardType="phone-pad" /&gt;
+  &lt;/ScrollView&gt;
+&lt;/KeyboardAvoidingView&gt;</code></pre>
+        </div>
+
+        <div class="scenario-card">
+          <span class="scenario-label">Scenario 6</span>
+          <h4>API Call When Screen Opens</h4>
+          <p><strong>Problem:</strong> Home screen should load products when the screen appears.</p>
+          <p><strong>Use:</strong> <code>useEffect</code>.</p>
+          <p><strong>Why:</strong> <code>useEffect(..., [])</code> runs once after the component mounts, similar to <code>componentDidMount</code>.</p>
+          <pre><code>const [products, setProducts] = useState([]);
+const [loading, setLoading] = useState(false);
+
+useEffect(() =&gt; {
+  setLoading(true);
+  fetchProducts()
+    .then(setProducts)
+    .finally(() =&gt; setLoading(false));
+}, []);</code></pre>
+        </div>
+      </div>
+
+      <h3>Props vs State: Beginner Rule</h3>
+      <table>
+        <thead><tr><th>Question</th><th>Use Props</th><th>Use State</th></tr></thead>
+        <tbody>
+          <tr><td>Who owns the data?</td><td>Parent component</td><td>Current component</td></tr>
+          <tr><td>Can this component change it?</td><td>No, props are read-only</td><td>Yes, using setter function</td></tr>
+          <tr><td>Example</td><td><code>ProductCard title price</code></td><td><code>email password loading selectedTab</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="ios-mapping" class="section-card">
+      <h2>9. React Native Mapping for iOS Developers</h2>
+      <p>If you already know iOS development, use this table to quickly connect familiar UIKit concepts with React Native concepts.</p>
+      <table>
+        <thead><tr><th>iOS / UIKit</th><th>React Native</th><th>Beginner Understanding</th></tr></thead>
+        <tbody>
+          <tr><td><code>UIView</code></td><td><code>View</code></td><td>Basic container for layout and styling.</td></tr>
+          <tr><td><code>UILabel</code></td><td><code>Text</code></td><td>Displays text. Text must be inside <code>Text</code>.</td></tr>
+          <tr><td><code>UITextField</code></td><td><code>TextInput</code></td><td>Single-line or multiline user input.</td></tr>
+          <tr><td><code>UIImageView</code></td><td><code>Image</code></td><td>Displays local or remote image.</td></tr>
+          <tr><td><code>UITableView</code></td><td><code>FlatList</code></td><td>Efficient dynamic list rendering.</td></tr>
+          <tr><td><code>UICollectionView</code></td><td><code>FlatList</code> with columns</td><td>Grid or collection layout.</td></tr>
+          <tr><td><code>UIViewController</code></td><td>Screen component</td><td>One screen in the app.</td></tr>
+          <tr><td><code>UINavigationController</code></td><td>Stack Navigator</td><td>Push/pop screen navigation.</td></tr>
+          <tr><td><code>UserDefaults</code></td><td><code>AsyncStorage</code></td><td>Small local key-value storage.</td></tr>
+          <tr><td><code>URLSession</code></td><td><code>fetch</code> / Axios</td><td>Network API calls.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="app-flow" class="section-card">
+      <h2>10. Real App Flow: Where These Concepts Fit</h2>
+      <p>In a real e-commerce or shopping app, these concepts work together like this:</p>
+      <div class="flow">
+        <span class="flow-step">Login</span><span class="arrow">→</span>
+        <span class="flow-step">Home</span><span class="arrow">→</span>
+        <span class="flow-step">Product List</span><span class="arrow">→</span>
+        <span class="flow-step">Product Detail</span><span class="arrow">→</span>
+        <span class="flow-step">Cart</span><span class="arrow">→</span>
+        <span class="flow-step">Checkout</span>
+      </div>
+
+      <table>
+        <thead><tr><th>Screen</th><th>Main Concepts Used</th><th>Why</th></tr></thead>
+        <tbody>
+          <tr><td>Login</td><td><code>TextInput</code>, state, keyboard handling</td><td>Capture email/password safely.</td></tr>
+          <tr><td>Home</td><td><code>useEffect</code>, API call, state</td><td>Load dashboard/product data.</td></tr>
+          <tr><td>Product List</td><td><code>FlatList</code>, props, reusable cards</td><td>Render many items efficiently.</td></tr>
+          <tr><td>Product Detail</td><td>Navigation params, props, state</td><td>Show selected product details.</td></tr>
+          <tr><td>Cart</td><td>State management, calculations</td><td>Update quantity, subtotal, total.</td></tr>
+          <tr><td>Checkout</td><td>Long form, validation, keyboard handling</td><td>Collect address, phone, payment data.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Simple Navigation Example</h3>
+      <pre><code>// From Product List screen
+navigation.navigate('ProductDetail', {
+  productId: item.id,
+});
+
+// Inside Product Detail screen
+const { productId } = route.params;</code></pre>
+    </section>
+
+
+
+    <section id="redux" class="section-card">
+      <h2>11. Redux Toolkit: Global State Management</h2>
+      <div class="callout good">
+        <p><strong>Beginner meaning:</strong> Redux is a predictable way to keep important app data in one central place so every screen can read the same latest value.</p>
+        <p>Think of Redux as <strong>global app memory</strong>. For example, login user details, cart count, theme, wishlist, auth token, and product filters can be stored in Redux instead of passing them through many screens.</p>
+      </div>
+
+      <h3>What Problem Does Redux Solve?</h3>
+      <div class="two-col">
+        <div class="mini-card red">
+          <span class="badge amber">Without Redux</span>
+          <p>You pass data manually from parent to child, then child to grandchild. This is called <strong>prop drilling</strong>.</p>
+          <pre><code>App
+ └── Home
+     └── ProductList
+         └── ProductCard
+             └── CartButton</code></pre>
+          <p>If <code>CartButton</code> needs cart count, you may need to pass props through every level.</p>
+        </div>
+        <div class="mini-card green">
+          <span class="badge green">With Redux</span>
+          <p>All screens can read data directly from the Redux store.</p>
+          <pre><code>Redux Store
+ ├── user
+ ├── cart
+ ├── products
+ └── settings
+
+Home, Cart, Checkout, Profile
+can all read from the store.</code></pre>
+        </div>
+      </div>
+
+      <h3>Real Scenario: E-commerce App</h3>
+      <table>
+        <thead><tr><th>Data</th><th>Where Used?</th><th>Should Redux Be Used?</th><th>Why?</th></tr></thead>
+        <tbody>
+          <tr><td>Cart count</td><td>Header, Product Detail, Cart, Checkout</td><td>Yes</td><td>Used across many screens.</td></tr>
+          <tr><td>Logged-in user</td><td>Profile, Home, Orders, Settings</td><td>Yes</td><td>Global user data.</td></tr>
+          <tr><td>Search text inside one screen</td><td>Only Product List screen</td><td>No</td><td>Use local <code>useState</code>.</td></tr>
+          <tr><td>Password input</td><td>Only Login screen</td><td>No</td><td>Temporary private form data.</td></tr>
+          <tr><td>Theme mode</td><td>Whole app</td><td>Yes</td><td>Many screens need it.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Redux Core Terms</h3>
+      <div class="grid">
+        <div class="mini-card blue"><span class="badge blue">Store</span><p>The central container that holds global app state.</p><pre><code>{
+  user: {},
+  cart: { count: 2 },
+  products: []
+}</code></pre></div>
+        <div class="mini-card purple"><span class="badge purple">Slice</span><p>A feature-specific part of Redux. Example: <code>cartSlice</code>, <code>userSlice</code>, <code>productSlice</code>.</p></div>
+        <div class="mini-card green"><span class="badge green">Action</span><p>An event that tells Redux what happened.</p><pre><code>dispatch(addToCart())</code></pre></div>
+        <div class="mini-card amber"><span class="badge amber">Reducer</span><p>A function that updates state based on an action.</p><pre><code>state.count += 1</code></pre></div>
+      </div>
+
+      <h3>Redux Flow</h3>
+      <div class="flow">
+        <span class="flow-step">User taps button</span><span class="arrow">→</span>
+        <span class="flow-step">dispatch(action)</span><span class="arrow">→</span>
+        <span class="flow-step">reducer updates state</span><span class="arrow">→</span>
+        <span class="flow-step">store changes</span><span class="arrow">→</span>
+        <span class="flow-step">UI re-renders</span>
+      </div>
+
+      <h3>Step 1: Install Redux Toolkit</h3>
+      <pre><code>npm install @reduxjs/toolkit react-redux</code></pre>
+      <p><strong>Why Redux Toolkit?</strong> It is the modern recommended way to write Redux with less boilerplate. It gives us <code>configureStore</code>, <code>createSlice</code>, and <code>createAsyncThunk</code>.</p>
+
+      <h3>Step 2: Create a Cart Slice</h3>
+      <p>A slice contains initial state, reducers, and actions for one feature.</p>
+      <pre><code>// src/redux/slices/cartSlice.js
+import { createSlice } from '@reduxjs/toolkit';
+
+const cartSlice = createSlice({
+  name: 'cart',
+
+  initialState: {
+    count: 0,
+    items: []
+  },
+
+  reducers: {
+    addToCart: (state, action) => {
+      state.count += 1;
+      state.items.push(action.payload);
+    },
+
+    removeFromCart: (state, action) => {
+      state.count -= 1;
+      state.items = state.items.filter(
+        item => item.id !== action.payload
+      );
+    },
+
+    clearCart: (state) => {
+      state.count = 0;
+      state.items = [];
+    }
+  }
+});
+
+export const { addToCart, removeFromCart, clearCart } = cartSlice.actions;
+export default cartSlice.reducer;</code></pre>
+
+      <div class="callout">
+        <p><strong>Beginner explanation:</strong></p>
+        <ul>
+          <li><code>name: 'cart'</code> gives this slice an identity.</li>
+          <li><code>initialState</code> is the starting value.</li>
+          <li><code>reducers</code> are functions that update the cart.</li>
+          <li><code>addToCart</code> becomes an action automatically.</li>
+          <li><code>action.payload</code> means the data sent with the action.</li>
+        </ul>
+      </div>
+
+      <h3>Step 3: Create Redux Store</h3>
+      <pre><code>// src/redux/store.js
+import { configureStore } from '@reduxjs/toolkit';
+import cartReducer from './slices/cartSlice';
+
+export const store = configureStore({
+  reducer: {
+    cart: cartReducer
+  }
+});</code></pre>
+      <p>Now the Redux store shape becomes:</p>
+      <pre><code>{
+  cart: {
+    count: 0,
+    items: []
+  }
+}</code></pre>
+
+      <h3>Step 4: Connect Redux Store to App</h3>
+      <pre><code>// App.js
+import React from 'react';
+import { Provider } from 'react-redux';
+import { store } from './src/redux/store';
+import RootNavigator from './src/navigation/RootNavigator';
+
+export default function App() {
+  return (
+    &lt;Provider store={store}&gt;
+      &lt;RootNavigator /&gt;
+    &lt;/Provider&gt;
+  );
+}</code></pre>
+      <p><code>Provider</code> makes Redux available to the whole app.</p>
+
+      <h3>Step 5: Read Redux Data with useSelector</h3>
+      <pre><code>// CartIcon.js
+import React from 'react';
+import { Text, View } from 'react-native';
+import { useSelector } from 'react-redux';
+
+export default function CartIcon() {
+  const count = useSelector(state => state.cart.count);
+
+  return (
+    &lt;View&gt;
+      &lt;Text&gt;Cart: {count}&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+      <p><strong>Use <code>useSelector</code> when:</strong> a component needs to read data from Redux.</p>
+
+      <h3>Step 6: Update Redux Data with useDispatch</h3>
+      <pre><code>// ProductCard.js
+import React from 'react';
+import { Text, Button, View } from 'react-native';
+import { useDispatch } from 'react-redux';
+import { addToCart } from '../redux/slices/cartSlice';
+
+export default function ProductCard({ product }) {
+  const dispatch = useDispatch();
+
+  return (
+    &lt;View&gt;
+      &lt;Text&gt;{product.name}&lt;/Text&gt;
+      &lt;Text&gt;₹{product.price}&lt;/Text&gt;
+
+      &lt;Button
+        title="Add to Cart"
+        onPress={() => dispatch(addToCart(product))}
+      /&gt;
+    &lt;/View&gt;
+  );
+}</code></pre>
+      <p><strong>Use <code>dispatch</code> when:</strong> user action should update Redux state.</p>
+
+      <h3>What is Middleware?</h3>
+      <div class="callout warn">
+        <p><strong>Middleware sits between dispatch and reducer.</strong></p>
+        <p>Reducers should not call APIs, save files, write analytics, or run async code. Middleware handles this work before the reducer updates state.</p>
+      </div>
+      <div class="flow">
+        <span class="flow-step">dispatch(loginUser)</span><span class="arrow">→</span>
+        <span class="flow-step">middleware</span><span class="arrow">→</span>
+        <span class="flow-step">API call</span><span class="arrow">→</span>
+        <span class="flow-step">success/failure</span><span class="arrow">→</span>
+        <span class="flow-step">reducer updates store</span>
+      </div>
+
+      <table>
+        <thead><tr><th>Use Case</th><th>Middleware Useful?</th><th>Example</th></tr></thead>
+        <tbody>
+          <tr><td>API calls</td><td>Yes</td><td>Login, fetch products, create order.</td></tr>
+          <tr><td>Logging</td><td>Yes</td><td>Print every action in development.</td></tr>
+          <tr><td>Analytics</td><td>Yes</td><td>Track add-to-cart event.</td></tr>
+          <tr><td>Simple counter update</td><td>No</td><td>Use normal reducer.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Async API Example with createAsyncThunk</h3>
+      <p><code>createAsyncThunk</code> is Redux Toolkit middleware-friendly syntax for API calls.</p>
+      <pre><code>// src/redux/slices/userSlice.js
+import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+
+export const loginUser = createAsyncThunk(
+  'user/login',
+  async (credentials) => {
+    const response = await fetch('https://example.com/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(credentials)
+    });
+
+    const data = await response.json();
+    return data;
+  }
+);
+
+const userSlice = createSlice({
+  name: 'user',
+
+  initialState: {
+    user: null,
+    loading: false,
+    error: null
+  },
+
+  reducers: {
+    logout: (state) => {
+      state.user = null;
+    }
+  },
+
+  extraReducers: (builder) => {
+    builder
+      .addCase(loginUser.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload;
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message;
+      });
+  }
+});
+
+export const { logout } = userSlice.actions;
+export default userSlice.reducer;</code></pre>
+
+      <h3>Login Screen Using Redux</h3>
+      <pre><code>import React, { useState } from 'react';
+import { View, TextInput, Button, Text } from 'react-native';
+import { useDispatch, useSelector } from 'react-redux';
+import { loginUser } from '../redux/slices/userSlice';
+
+export default function LoginScreen() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+
+  const dispatch = useDispatch();
+  const { loading, error, user } = useSelector(state => state.user);
+
+  const handleLogin = () => {
+    dispatch(loginUser({ email, password }));
+  };
+
+  return (
+    &lt;View&gt;
+      &lt;TextInput
+        placeholder="Email"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+      /&gt;
+
+      &lt;TextInput
+        placeholder="Password"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+      /&gt;
+
+      &lt;Button
+        title={loading ? 'Logging in...' : 'Login'}
+        onPress={handleLogin}
+      /&gt;
+
+      {error ? &lt;Text&gt;{error}&lt;/Text&gt; : null}
+      {user ? &lt;Text&gt;Welcome {user.name}&lt;/Text&gt; : null}
+    &lt;/View&gt;
+  );
+}</code></pre>
+
+      <h3>Recommended Folder Structure</h3>
+      <pre><code>src
+ ├── components
+ │   └── CartIcon.js
+ ├── screens
+ │   ├── LoginScreen.js
+ │   └── ProductListScreen.js
+ ├── redux
+ │   ├── store.js
+ │   └── slices
+ │       ├── cartSlice.js
+ │       └── userSlice.js
+ ├── services
+ │   └── api.js
+ └── navigation
+     └── RootNavigator.js</code></pre>
+
+      <h3>Redux vs Local State</h3>
+      <table>
+        <thead><tr><th>Question</th><th>Use Local useState</th><th>Use Redux</th></tr></thead>
+        <tbody>
+          <tr><td>Used only in one component?</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Used across many screens?</td><td>No</td><td>Yes</td></tr>
+          <tr><td>Temporary input value?</td><td>Yes</td><td>No</td></tr>
+          <tr><td>Auth user/token?</td><td>No</td><td>Yes</td></tr>
+          <tr><td>Cart/wishlist state?</td><td>Sometimes</td><td>Usually yes</td></tr>
+          <tr><td>Server API cache?</td><td>No</td><td>Use RTK Query or Redux pattern</td></tr>
+        </tbody>
+      </table>
+
+      <h3>iOS Developer Mapping</h3>
+      <table>
+        <thead><tr><th>Redux Concept</th><th>iOS / Swift Comparison</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>Store</td><td>Shared App State / AppStore</td><td>One global state container.</td></tr>
+          <tr><td>Slice</td><td>Feature ViewModel module</td><td>State + actions for one feature.</td></tr>
+          <tr><td>Action</td><td>User/Event intent</td><td>Something happened.</td></tr>
+          <tr><td>Reducer</td><td>State update method</td><td>Updates state predictably.</td></tr>
+          <tr><td>Middleware</td><td>Network/service layer</td><td>Handles async work before state update.</td></tr>
+          <tr><td>useSelector</td><td>Observing published state</td><td>Read state and refresh UI.</td></tr>
+          <tr><td>useDispatch</td><td>Send event to ViewModel</td><td>Trigger state change.</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Beginner Interview Answer</h3>
+      <div class="callout good">
+        <p><strong>Redux:</strong> Redux is a state management library used to keep shared app data in a central store. It avoids prop drilling and makes state changes predictable.</p>
+        <p><strong>Slice:</strong> A slice is a feature module that contains initial state, reducers, and actions. Example: cart slice, user slice, product slice.</p>
+        <p><strong>Middleware:</strong> Middleware runs between dispatch and reducer. It is mainly used for async operations like API calls, logging, analytics, and authentication workflows.</p>
+      </div>
+    </section>
+
+
+    <section id="styling-flexbox" class="section-card">
+      <h2>12. Styling & Flexbox: Architect Mentoring Guide</h2>
+      <p class="muted">This section is written like a senior technical architect mentoring a junior developer. The goal is not only to memorize properties, but to understand how to think while building real screens quickly.</p>
+
+      <div class="callout good">
+        <p><strong>Architect mindset:</strong> Do not start by randomly adding margins and widths. First decide the layout direction, then align items, then add spacing, then polish colors, borders, shadows, and typography.</p>
+      </div>
+
+      <h3>Styling in React Native: The Basic Idea</h3>
+      <p>React Native styling looks similar to CSS, but it uses JavaScript objects. There are no CSS files by default. You usually create styles with <code>StyleSheet.create()</code>.</p>
+
+      <pre><code>import { View, Text, StyleSheet } from "react-native";
+
+function ProductCard() {
+  return (
+    &lt;View style={styles.card}&gt;
+      &lt;Text style={styles.title}&gt;iPhone 16&lt;/Text&gt;
+      &lt;Text style={styles.price}&gt;₹79,999&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    padding: 16,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#111827",
+  },
+  price: {
+    fontSize: 16,
+    color: "#2563EB",
+    marginTop: 6,
+  },
+});</code></pre>
+
+      <div class="grid">
+        <div class="mini-card blue">
+          <span class="badge blue">When to use</span>
+          <h4>StyleSheet.create()</h4>
+          <p>Use for normal static styles like card, title, container, button, input, and screen layout.</p>
+        </div>
+        <div class="mini-card amber">
+          <span class="badge amber">When to avoid</span>
+          <h4>Too many inline styles</h4>
+          <p>Inline styles are okay for quick dynamic values, but too many inline objects make code hard to read and maintain.</p>
+        </div>
+        <div class="mini-card green">
+          <span class="badge green">Fast hack</span>
+          <h4>Style arrays</h4>
+          <p>Use style arrays to combine base styles with conditional styles. Later styles override earlier styles.</p>
+        </div>
+      </div>
+
+      <h3>Fast Styling Pattern Used in Production</h3>
+      <pre><code>&lt;View
+  style={[
+    styles.card,
+    isSelected &amp;&amp; styles.selectedCard,
+    isDisabled &amp;&amp; styles.disabledCard,
+  ]}
+/&gt;</code></pre>
+      <p><strong>Scenario:</strong> In a product list, selected products need a blue border, disabled products need lower opacity. Style arrays let you handle this quickly without duplicating components.</p>
+
+      <pre><code>const styles = StyleSheet.create({
+  card: {
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+  },
+  selectedCard: {
+    borderColor: "#2563EB",
+    backgroundColor: "#EFF6FF",
+  },
+  disabledCard: {
+    opacity: 0.5,
+  },
+});</code></pre>
+
+      <h3>Flexbox: The Foundation of React Native UI</h3>
+      <p>Flexbox is the layout system used by React Native. If you understand flexbox, you can build most mobile screens: login, dashboard, profile, cart, product listing, chat, and settings.</p>
+
+      <div class="callout warn">
+        <p><strong>Beginner mistake:</strong> Many junior developers try to fix layout by adding random <code>marginTop</code>, <code>height</code>, or <code>position: "absolute"</code>. A senior developer first fixes the flex direction, main axis, cross axis, and spacing rules.</p>
+      </div>
+
+      <h3>Main Axis and Cross Axis</h3>
+      <p>The main axis is the direction in which children are arranged. The cross axis is perpendicular to the main axis.</p>
+
+      <table>
+        <thead><tr><th>flexDirection</th><th>Main Axis</th><th>Cross Axis</th><th>Similar iOS / SwiftUI</th></tr></thead>
+        <tbody>
+          <tr><td><code>column</code> default</td><td>Top to Bottom</td><td>Left to Right</td><td>VStack</td></tr>
+          <tr><td><code>row</code></td><td>Left to Right</td><td>Top to Bottom</td><td>HStack</td></tr>
+        </tbody>
+      </table>
+
+      <div class="two-col">
+        <div class="mini-card">
+          <h4>Column layout: default</h4>
+          <pre><code>&lt;View style={{ flexDirection: "column" }}&gt;
+  &lt;Text&gt;A&lt;/Text&gt;
+  &lt;Text&gt;B&lt;/Text&gt;
+  &lt;Text&gt;C&lt;/Text&gt;
+&lt;/View&gt;</code></pre>
+          <pre><code>Main Axis ↓
+
+A
+B
+C
+
+Cross Axis →</code></pre>
+          <p><strong>Use for:</strong> Forms, settings pages, profile details, vertical lists, screen content.</p>
+        </div>
+        <div class="mini-card">
+          <h4>Row layout</h4>
+          <pre><code>&lt;View style={{ flexDirection: "row" }}&gt;
+  &lt;Text&gt;A&lt;/Text&gt;
+  &lt;Text&gt;B&lt;/Text&gt;
+  &lt;Text&gt;C&lt;/Text&gt;
+&lt;/View&gt;</code></pre>
+          <pre><code>A  B  C  → Main Axis
+
+↓
+Cross Axis</code></pre>
+          <p><strong>Use for:</strong> Header, tab row, button row, product price row, icon + label, cart item row.</p>
+        </div>
+      </div>
+
+      <h3>justifyContent vs alignItems</h3>
+      <p>This is one of the most important React Native layout concepts.</p>
+      <table>
+        <thead><tr><th>Property</th><th>Controls</th><th>Depends on</th><th>Example Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>justifyContent</code></td><td>Main Axis</td><td><code>flexDirection</code></td><td>Center content vertically in column, distribute header items in row</td></tr>
+          <tr><td><code>alignItems</code></td><td>Cross Axis</td><td><code>flexDirection</code></td><td>Center items horizontally in column, center items vertically in row</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Example 1: Perfect Center Screen</h3>
+      <p><strong>Scenario:</strong> Splash screen, loader screen, empty state, or “No Data Found” screen.</p>
+      <pre><code>function EmptyState() {
+  return (
+    &lt;View style={styles.container}&gt;
+      &lt;Text style={styles.icon}&gt;📦&lt;/Text&gt;
+      &lt;Text style={styles.title}&gt;No products found&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: "center", // main axis: vertical because default is column
+    alignItems: "center",     // cross axis: horizontal
+    backgroundColor: "#FFFFFF",
+  },
+  icon: {
+    fontSize: 42,
+    marginBottom: 12,
+  },
+  title: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+});</code></pre>
+      <div class="callout good"><p><strong>Why it works:</strong> Default <code>flexDirection</code> is <code>column</code>, so <code>justifyContent</code> centers vertically and <code>alignItems</code> centers horizontally.</p></div>
+
+      <h3>Example 2: Header Layout</h3>
+      <p><strong>Scenario:</strong> Logo on left, cart icon on right, both vertically centered.</p>
+      <pre><code>function AppHeader() {
+  return (
+    &lt;View style={styles.header}&gt;
+      &lt;Text style={styles.logo}&gt;ShopNow&lt;/Text&gt;
+      &lt;Text style={styles.cart}&gt;🛒 2&lt;/Text&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    height: 56,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    justifyContent: "space-between", // main axis: left to right
+    alignItems: "center",            // cross axis: vertical center
+    borderBottomWidth: 1,
+    borderBottomColor: "#E5E7EB",
+    backgroundColor: "#FFFFFF",
+  },
+  logo: {
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  cart: {
+    fontSize: 16,
+  },
+});</code></pre>
+      <p><strong>Productivity tip:</strong> For almost every app header, start with <code>flexDirection: "row"</code>, <code>justifyContent: "space-between"</code>, and <code>alignItems: "center"</code>.</p>
+
+      <h3>Example 3: Product Card Row</h3>
+      <p><strong>Scenario:</strong> Product image on the left, product details on the right. This is common in cart screens, order history, search results, and wishlist screens.</p>
+      <pre><code>function CartItem() {
+  return (
+    &lt;View style={styles.cartItem}&gt;
+      &lt;View style={styles.imagePlaceholder} /&gt;
+
+      &lt;View style={styles.info}&gt;
+        &lt;Text style={styles.name}&gt;Wireless Headphones&lt;/Text&gt;
+        &lt;Text style={styles.meta}&gt;Black · Qty: 1&lt;/Text&gt;
+        &lt;Text style={styles.price}&gt;₹2,499&lt;/Text&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  cartItem: {
+    flexDirection: "row",
+    padding: 12,
+    borderRadius: 12,
+    backgroundColor: "#FFFFFF",
+    marginBottom: 12,
+  },
+  imagePlaceholder: {
+    width: 72,
+    height: 72,
+    borderRadius: 10,
+    backgroundColor: "#E5E7EB",
+    marginRight: 12,
+  },
+  info: {
+    flex: 1, // take remaining space after image
+    justifyContent: "center",
+  },
+  name: {
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  meta: {
+    marginTop: 4,
+    color: "#6B7280",
+  },
+  price: {
+    marginTop: 6,
+    color: "#2563EB",
+    fontWeight: "700",
+  },
+});</code></pre>
+      <div class="callout good"><p><strong>Important lesson:</strong> <code>flex: 1</code> on the info container means “take the remaining available width.” Without it, long text may overflow or layout may behave unexpectedly.</p></div>
+
+      <h3>Understanding flex: 1</h3>
+      <p><code>flex: 1</code> means “take available remaining space.” It is commonly used for full-screen containers and for child views that should expand.</p>
+
+      <div class="two-col">
+        <div class="mini-card green">
+          <h4>Full screen container</h4>
+          <pre><code>screen: {
+  flex: 1,
+  backgroundColor: "#FFFFFF",
+}</code></pre>
+          <p>Use on screens so the root view fills the device screen.</p>
+        </div>
+        <div class="mini-card blue">
+          <h4>Two equal columns</h4>
+          <pre><code>&lt;View style={{ flexDirection: "row" }}&gt;
+  &lt;View style={{ flex: 1 }} /&gt;
+  &lt;View style={{ flex: 1 }} /&gt;
+&lt;/View&gt;</code></pre>
+          <p>Each child gets 50% width because both have equal flex value.</p>
+        </div>
+      </div>
+
+      <h3>Example 4: Two Buttons at Bottom</h3>
+      <p><strong>Scenario:</strong> Checkout screen with Cancel and Pay buttons.</p>
+      <pre><code>function BottomActions() {
+  return (
+    &lt;View style={styles.footer}&gt;
+      &lt;Pressable style={[styles.button, styles.secondaryButton]}&gt;
+        &lt;Text style={styles.secondaryText}&gt;Cancel&lt;/Text&gt;
+      &lt;/Pressable&gt;
+
+      &lt;Pressable style={[styles.button, styles.primaryButton]}&gt;
+        &lt;Text style={styles.primaryText}&gt;Pay Now&lt;/Text&gt;
+      &lt;/Pressable&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  footer: {
+    flexDirection: "row",
+    gap: 12,
+    padding: 16,
+    borderTopWidth: 1,
+    borderTopColor: "#E5E7EB",
+    backgroundColor: "#FFFFFF",
+  },
+  button: {
+    flex: 1,
+    height: 48,
+    borderRadius: 10,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  primaryButton: {
+    backgroundColor: "#2563EB",
+  },
+  secondaryButton: {
+    backgroundColor: "#F3F4F6",
+  },
+  primaryText: {
+    color: "#FFFFFF",
+    fontWeight: "700",
+  },
+  secondaryText: {
+    color: "#111827",
+    fontWeight: "700",
+  },
+});</code></pre>
+      <p><strong>Fast hack:</strong> Use a shared <code>button</code> style, then apply variant styles like <code>primaryButton</code> or <code>secondaryButton</code>.</p>
+
+      <h3>Margin vs Padding</h3>
+      <table>
+        <thead><tr><th>Concept</th><th>Meaning</th><th>When to Use</th></tr></thead>
+        <tbody>
+          <tr><td><code>padding</code></td><td>Space inside the component</td><td>Card inner spacing, button touch area, screen content padding</td></tr>
+          <tr><td><code>margin</code></td><td>Space outside the component</td><td>Gap between cards, gap between input fields, gap below title</td></tr>
+        </tbody>
+      </table>
+      <pre><code>card: {
+  padding: 16,     // content gets breathing space inside card
+  marginBottom: 12 // gap after this card before next card
+}</code></pre>
+
+      <h3>Position: Relative vs Absolute</h3>
+      <p>Use normal flex layout first. Use <code>position: "absolute"</code> only when something must float over another UI element.</p>
+      <p><strong>Scenario:</strong> Cart badge on top of cart icon.</p>
+      <pre><code>function CartIcon() {
+  return (
+    &lt;View style={styles.cartWrapper}&gt;
+      &lt;Text style={styles.cartIcon}&gt;🛒&lt;/Text&gt;
+      &lt;View style={styles.badge}&gt;
+        &lt;Text style={styles.badgeText}&gt;3&lt;/Text&gt;
+      &lt;/View&gt;
+    &lt;/View&gt;
+  );
+}
+
+const styles = StyleSheet.create({
+  cartWrapper: {
+    position: "relative",
+    width: 36,
+    height: 36,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cartIcon: {
+    fontSize: 24,
+  },
+  badge: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: "#EF4444",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  badgeText: {
+    color: "#FFFFFF",
+    fontSize: 11,
+    fontWeight: "700",
+  },
+});</code></pre>
+
+      <h3>Reusable Theme: Make Styling Fast</h3>
+      <p>A junior developer becomes productive faster when the project has predefined colors, spacing, typography, and reusable components.</p>
+      <pre><code>// src/theme/index.js
+export const colors = {
+  primary: "#2563EB",
+  text: "#111827",
+  muted: "#6B7280",
+  border: "#E5E7EB",
+  surface: "#FFFFFF",
+  background: "#F9FAFB",
+};
+
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 32,
+};
+
+export const typography = {
+  title: {
+    fontSize: 20,
+    fontWeight: "700",
+  },
+  body: {
+    fontSize: 16,
+  },
+  caption: {
+    fontSize: 12,
+  },
+};</code></pre>
+
+      <pre><code>import { colors, spacing, typography } from "../theme";
+
+const styles = StyleSheet.create({
+  card: {
+    padding: spacing.md,
+    borderRadius: 12,
+    backgroundColor: colors.surface,
+    borderColor: colors.border,
+    borderWidth: 1,
+  },
+  title: {
+    ...typography.title,
+    color: colors.text,
+  },
+});</code></pre>
+
+      <h3>Architect-Level Best Practices</h3>
+      <div class="grid">
+        <div class="mini-card green">
+          <span class="badge green">Do</span>
+          <h4>Use design tokens</h4>
+          <p>Keep colors, spacing, radius, and typography in theme files so the UI is consistent across the app.</p>
+        </div>
+        <div class="mini-card green">
+          <span class="badge green">Do</span>
+          <h4>Create reusable components</h4>
+          <p>Build <code>AppButton</code>, <code>AppInput</code>, <code>ProductCard</code>, and <code>ScreenContainer</code> instead of restyling every screen.</p>
+        </div>
+        <div class="mini-card amber">
+          <span class="badge amber">Avoid</span>
+          <h4>Random magic numbers</h4>
+          <p>Instead of random <code>13</code>, <code>19</code>, <code>27</code>, prefer spacing tokens like <code>8</code>, <code>16</code>, <code>24</code>, <code>32</code>.</p>
+        </div>
+        <div class="mini-card red">
+          <span class="badge red">Avoid</span>
+          <h4>Absolute layout everywhere</h4>
+          <p>Absolute positioning makes screens fragile across devices. Use flexbox first, absolute only for badges, overlays, floating buttons, and special cases.</p>
+        </div>
+      </div>
+
+      <h3>Fast Productivity Checklist for Juniors</h3>
+      <div class="callout good">
+        <p><strong>Before styling any screen, ask:</strong></p>
+        <ol>
+          <li>Is this layout vertical or horizontal?</li>
+          <li>What is the main axis?</li>
+          <li>Should children be at start, center, end, or spaced between?</li>
+          <li>What should happen on different screen sizes?</li>
+          <li>Can this be a reusable component?</li>
+          <li>Can I use theme tokens instead of hardcoded values?</li>
+        </ol>
+      </div>
+
+      <h3>Practice Tasks</h3>
+      <table>
+        <thead><tr><th>Task</th><th>Concept Practiced</th><th>Expected Pattern</th></tr></thead>
+        <tbody>
+          <tr><td>Create a centered login screen</td><td><code>flex: 1</code>, <code>justifyContent</code>, <code>alignItems</code></td><td>Column layout with centered content</td></tr>
+          <tr><td>Create app header</td><td>Main axis in row</td><td><code>row + space-between + center</code></td></tr>
+          <tr><td>Create cart item row</td><td>Image + flexible text area</td><td><code>row</code>, fixed image, <code>flex: 1</code> info</td></tr>
+          <tr><td>Create bottom button bar</td><td>Equal width buttons</td><td><code>row</code>, <code>gap</code>, <code>button flex: 1</code></td></tr>
+          <tr><td>Create notification badge</td><td>Absolute positioning</td><td>Parent relative, badge absolute</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Interview-Ready Answer</h3>
+      <div class="callout good">
+        <p>React Native uses Flexbox for layout. The main axis is decided by <code>flexDirection</code>. If <code>flexDirection</code> is <code>column</code>, the main axis is vertical. If it is <code>row</code>, the main axis is horizontal. <code>justifyContent</code> aligns children on the main axis, while <code>alignItems</code> aligns children on the cross axis. For scalable styling, I prefer <code>StyleSheet.create</code>, reusable theme tokens, style arrays for conditional styling, and reusable components like buttons, inputs, cards, and screen containers.</p>
+      </div>
+    </section>
+
+    <section id="interview" class="section-card">
+      <h2>13. Interview-Ready Answer</h2>
+      <div class="callout good">
+        <p><strong>Functional vs Class:</strong> In modern React Native, I prefer functional components because they are cleaner and support state, side effects, context, and reusable logic through hooks. Class components are mostly used in older codebases or for Error Boundaries.</p>
+        <p><strong>Props:</strong> Props are used to pass data from parent to child components. They make components reusable and configurable. Props are read-only, so if data needs to change, we manage it with state.</p>
+        <p><strong>Keyboard:</strong> For keyboard handling, I use <code>KeyboardAvoidingView</code>, <code>ScrollView</code>, <code>Keyboard.dismiss()</code>, <code>returnKeyType</code>, <code>onSubmitEditing</code>, and <code>keyboardType</code>. For iOS, <code>KeyboardAvoidingView</code> with <code>padding</code> usually works well. For Android, I verify layout behavior and <code>windowSoftInputMode</code>. To open specific keyboards, I use <code>keyboardType</code>, but I still validate input manually.</p>
+        <p><strong>Redux:</strong> Redux is used when state needs to be shared across multiple screens, such as auth user, cart count, wishlist, or theme. I create feature-based slices using Redux Toolkit, connect the store with <code>Provider</code>, read data using <code>useSelector</code>, update data using <code>useDispatch</code>, and handle API calls using middleware patterns like <code>createAsyncThunk</code>.</p>
+      </div>
+    </section>
+
+    <p class="footer-note">Prepared as a consolidated React Native learning document.</p>
+  </main>
+</body>
+</html>
